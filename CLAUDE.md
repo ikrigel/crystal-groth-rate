@@ -1,0 +1,161 @@
+# CLAUDE.md — Crystal Growth Rate Lab
+
+Project memory for Claude Code: architecture, decisions, progress and changelog.
+Keep this file current at every milestone.
+
+## Current version
+
+**1.0.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
+
+### Versioning rules
+- `PATCH` (1.0.x): bug fixes, copy, styling, tests only.
+- `MINOR` (1.x.0): new user-visible feature (e.g. script engine, export formats).
+- `MAJOR` (x.0.0): breaking change to data or bundle format that older versions cannot read.
+- Bump `version.ts` and `package.json` together, then add a changelog entry here.
+
+## Purpose
+
+Researchers (and the administrator) build mathematical models of crystal growth:
+- formulas with live evaluation and saved, named, editable versions;
+- multi-step scripts with `if/else`, `for`/`do`, `switch`/`select case`, guarded against runaway loops;
+- a visual nucleation/grain-growth simulation with video export;
+- sharing, export and import between researchers;
+- export of models to Fortran, C, C++, C#, Java, JavaScript/TypeScript, Python, MATLAB, and an LLM prompt;
+- report export of formulas, scripts, notes and pictures to PDF, DOCX, XLSX and CSV.
+
+The seminar source is `Lior_H_Seminar_presentation_RR.pdf` (sol-gel TiO₂–NiO, 200–1300 °C). Its numbers live in `src/lib/physics/presets.ts`.
+
+## Stack
+
+| Concern | Choice |
+|---|---|
+| Framework | Next.js 16 App Router, TypeScript (strict), Tailwind CSS v4 |
+| Database | Neon Postgres via `@neondatabase/serverless` + Drizzle ORM (planned, milestone 2) |
+| Auth | Auth.js v5 (`next-auth@beta`), Google provider, JWT sessions (planned, milestone 2) |
+| Validation | Zod |
+| Tests | Vitest (`tests/`), CI on Linux |
+| Lint | ESLint flat config (`eslint.config.mjs`) |
+| Deploy | Vercel (GitHub-connected). CI in `.github/workflows/ci.yml` |
+
+## Architecture
+
+```
+src/
+  app/                      App Router pages and API routes (each file ≤ 250 lines)
+    layout.tsx, page.tsx    Root layout and landing page
+    globals.css             Tailwind entry and base colours
+  lib/
+    version.ts              APP_VERSION, APP_NAME, BUNDLE_SCHEMA_VERSION
+    physics/                Pure physics models (no React, no I/O)
+      constants.ts          kB (J and eV), R (J and cal), CU_KA wavelength
+      excitation.ts         Boltzmann factor, Arrhenius rates, excited fraction, barrier lowering
+      nucleation.ts         Classical nucleation: ΔG_v, r*, ΔG*, I(T)
+      growth.ts             Linear growth G(T) and the seminar's Arrhenius form
+      jmak.ts               JMAK/Avrami X(t), time to 99%, final grain size
+      grain.ts              Λ = a/v, phase energies, critical diameter d_c
+      scherrer.ts           L = Kλ/(β cosθ) from XRD FWHM
+      presets.ts            Seminar data: Arrhenius fit, phase table, transitions
+scripts/
+  check-line-count.mjs      Fails if any src/ file exceeds 250 lines
+tests/
+  physics.test.ts           Physics invariants and seminar checks
+.github/workflows/ci.yml    lint, typecheck, line-count, test, build
+```
+
+Planned modules (see the approved plan): `src/auth.ts`, `src/middleware.ts`, `src/db/`, `src/lib/rbac.ts`, `src/lib/script/` (tokenizer, parser, AST, evaluator, guards), `src/lib/simulation/`, `src/lib/exporters/`, `src/lib/reports/`, `src/lib/bundle.ts`, and the matching components.
+
+## Code rules
+
+1. **Size:** no file under `src/` may exceed **250 lines**. Enforced by `npm run check:lines` and CI. Split complex UI, simulation, script and exporter code into modules.
+2. **Documentation:** TSDoc on every exported function, module, API handler, AST node, stepper and exporter. Explain non-obvious physics formulas, loop/step guardrails, role checks and version bumps with inline comments.
+3. **Units:** temperatures in K, thermal energies in J or eV (named explicitly), molar energies in J/mol, lengths in m (grain sizes displayed in nm).
+
+## Role model (RBAC) — planned milestone 2
+
+| Role | Can |
+|---|---|
+| `admin` (Igal Krigel, via `ADMIN_EMAILS`) | Everything: manage users and roles, view and manage all formulas and shares, see system and version status |
+| `researcher` | Create, edit, rename, save and delete their own formulas, scripts, notes and pictures; share with other researchers; export to any format; import shared or exported work |
+
+- Sharing is either `view` (read-only) or `copy`. Imported work becomes a new row owned by the importer. `originalOwnerId` and `importedFrom` record provenance and ownership is never overwritten.
+- Every API route calls `authorize(user, action, resource)` from `src/lib/rbac.ts` and validates input with Zod.
+
+## Database schema — planned
+
+- `users(id, email unique, name, image, role enum[admin,researcher], createdAt)`
+- Auth.js tables: `accounts`, `sessions`, `verification_tokens` (Drizzle adapter)
+- `formulas(id, ownerId→users, name, kind enum[formula,script], source text, params jsonb, notes text, version int, originalOwnerId, importedFrom, createdAt, updatedAt)`
+- `formula_shares(formulaId, sharedWithUserId, permission enum[view,copy], createdAt)`
+- `attachments(id, formulaId, kind enum[snapshot,upload], name, mime, dataUrl or blobUrl, createdAt)`
+
+Migrations are generated with `npm run db:generate` and applied with `npm run db:migrate`.
+
+## Physics and math notes
+
+Units follow the convention above. The seminar was used for context and for presets. The standard models are textbook classical nucleation theory and JMAK kinetics.
+
+**Atomic excitation.** A surface process has rate `k = ν·exp(−E_a/k_B T)`, with ν ≈ 10¹³ s⁻¹. An external excitation `E_exc` lowers the effective barrier to `E_eff = E_a − η·E_exc` (η ∈ [0,1], clamped at 0). For a two-level system the excited fraction is `f = e^{−ΔE/kT}/(1+e^{−ΔE/kT})`.
+
+**Nucleation.** `ΔG_v = ΔH_m·(T_m−T)/T_m` (driving force, negative below T_m). `r* = −2γ/ΔG_v`, `ΔG* = 16πγ³/(3ΔG_v²)`, and `I(T) = I₀·exp(−(ΔG*+E_d)/k_B T)`.
+
+**Growth.** `G(T) = G₀·exp(−Q/RT)·(1−exp(−ΔG_m/RT))`, where `ΔG_m` is molar. This has a maximum below T_m, so fast growth at intermediate T gives coarse grains. The seminar's Arrhenius fit is `y = 410.69·exp(−2.4005·1000/T) nm`, which gives `Q = 2400.5·R ≈ 4770 cal/mol` (slide: 4765).
+
+**Impingement (JMAK/Avrami).** Continuous nucleation: `X = 1−exp(−(π/3)·I·G³·t⁴)`. Site saturation with density N: `X = 1−exp(−(4π/3)·N·G³·t³)`. Full impingement stops growth ("longer time will not form larger crystals", seminar step 3).
+
+**Final grain size (correction to the approved plan).** The plan's expression `2·(3/(π·I·G))^(1/4)` is not dimensionally consistent. The correct scale is:
+- continuous nucleation: `d = (3·G/(π·I))^(1/4)` (G/I has units m⁴);
+- site saturation: `d = (6/(π·N))^(1/3)` (volume-equivalent sphere).
+
+Fast growth gives coarse grains, and more nucleation gives fine grains. Both are checked in `tests/physics.test.ts`.
+
+**Grain thermodynamics.** `Λ = a/v = 6/d` for a sphere. `G = E_b + Λ·E_s`. The critical diameter for phases A and B is `d_c = 6·(E_bB−E_bA)/(E_sA−E_sB)`. Small grains favour the low-surface-energy phase (anatase), and large grains favour the bulk-stable phase (rutile). Non-uniform sizes give gradual transitions (seminar summary point 4).
+
+**Scherrer.** `L = Kλ/(β cosθ)`, with β and θ in radians, K ≈ 0.9, λ(Cu Kα) = 0.15406 nm. Valid below ~100 nm.
+
+## Environment and tooling notes
+
+- Windows Application Control blocks Rollup's native binary (`@rollup/rollup-win32-x64-msvc`). Vitest and Vite cannot start locally. `next build`, `tsc` and ESLint work.
+- Local test verification: compile `tests/` with `tsc --module commonjs` into the scratchpad and run `node:test` through a small `vitest` shim. CI runs the real Vitest on Linux.
+- Secrets live in `.env.local` and Vercel project settings. `.env.example` lists the keys.
+
+## Environment setup
+
+1. **Neon:** create a project with two branches, `main` (production) and `dev` (development and preview). Copy the pooled `DATABASE_URL` for each.
+2. **Google OAuth:** Google Cloud Console → APIs & Services → OAuth consent screen (External, add your email as a test user). Create an OAuth client (Web). Authorised redirect URIs:
+   - `http://localhost:3000/api/auth/callback/google`
+   - `https://<production-domain>/api/auth/callback/google`
+   - a stable preview alias such as `https://<project>-git-dev-<team>.vercel.app/api/auth/callback/google`
+3. **Environment variables** (`.env.example` lists them):
+   - `DATABASE_URL`, `AUTH_SECRET` (`npx auth secret`), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_TRUST_HOST=true`, `ADMIN_EMAILS`, `NEXT_PUBLIC_DONATION_URL`.
+   - Development: `.env.local`, or `vercel env pull`.
+   - Preview: Vercel → Settings → Environment Variables → scope *Preview*, using the Neon `dev` branch.
+   - Production: scope *Production*, using the Neon `main` branch.
+4. **Migrations:** `npm run db:migrate` against each database before first use.
+5. **Admin bootstrap:** the first Google sign-in whose email is in `ADMIN_EMAILS` becomes `admin`.
+
+## Progress
+
+| # | Milestone | Status |
+|---|---|---|
+| 1 | Scaffold (Next.js/TS/Tailwind, CI, version, line-count guard, CLAUDE.md) | Done |
+| 2 | DB schema, Auth.js Google sign-in, middleware, RBAC, admin bootstrap | Not started |
+| 3 | Physics library + tests | Done (16 checks pass) |
+| 4 | Formula builder UI, CRUD API, save/rename/edit | Not started |
+| 4b | Notes, attachments, inline editing | Not started |
+| 5 | Script engine (parser, evaluator, guards) + editor | Not started |
+| 6 | Simulation canvas, controls, WebM export | Not started |
+| 7 | Share, bundle export/import, admin user management | Not started |
+| 8 | Language exporters + tests | Not started |
+| 8b | PDF / DOCX / XLSX / CSV report export | Not started |
+| 9 | Help, About (developer card, links, donation), version display | Not started |
+| 10 | README setup guide, final checks | Not started |
+
+## Changelog
+
+### 1.0.0 — 2026-12-03
+- Scaffold: Next.js 16 App Router, TypeScript strict, Tailwind v4, landing page showing the version.
+- `src/lib/version.ts` as single source of version and bundle schema version.
+- Physics library (`src/lib/physics/`): excitation, nucleation, growth, JMAK, grain thermodynamics, Scherrer, seminar presets.
+- `tests/physics.test.ts`: 16 checks covering physical invariants and seminar values.
+- `scripts/check-line-count.mjs` and CI workflow (lint, typecheck, line count, tests, build).
+- `.env.example`, `.gitignore`, ESLint flat config.

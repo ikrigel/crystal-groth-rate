@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files hold secrets; only .env.example is committed
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Local scratch files and the seminar binaries (kept out of the repo)
+*.ppt
+*.pptx
