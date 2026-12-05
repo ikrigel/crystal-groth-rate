@@ -4,6 +4,10 @@
  * tests/tour.test.ts checks that the current version has one.
  */
 export const WHATS_NEW: Record<string, readonly string[]> = {
+  '1.5.0': [
+    'Fit a formula to your measured data: paste results, compare candidate forms, and save the best one.',
+    'Each fit is checked automatically. The notes of a saved fit keep its source and data.',
+  ],
   '1.4.0': [
     'Getting-started checklist on the dashboard: your first formula, script, saved change and simulation.',
     'Hide or show the guide at any time.',

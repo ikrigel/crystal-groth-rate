@@ -5,7 +5,7 @@ Keep this file current at every milestone.
 
 ## Current version
 
-**1.4.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
+**1.5.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
 
 ### Versioning rules
 - `PATCH` (1.0.x): bug fixes, copy, styling, tests only.
@@ -168,13 +168,20 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 9 | Help, About (developer card, links, donation), version display | Not started |
 | 9b | Hebrew / English / Arabic UI and guide, RTL layout | Not started |
 | 10 | README setup guide, final checks | Not started |
-| 12 | Empirical fitting from researcher data, auto math helper (fit forms, R²/residuals, unit and range checks) | Math core done (src/lib/fit, 10 checks: linear, power, Arrhenius, exponential, ranking, checks); data entry UI, saving and unit checks pending |
+| 12 | Empirical fitting from researcher data, auto math helper (fit forms, R²/residuals, unit and range checks) | Done except unit dimension checks (1.5.0); live browser check pending |
 | 13 | AI assistant (explain, suggest model forms, draft scripts; drafts only) | Not started, needs provider and privacy decisions |
 | 11 | Test DB branch, Vitest suites, Playwright E2E, CI | Not started |
 
 ## Changelog
 
-### Unreleased — milestone 12 (fitting core)
+### 1.5.0 — milestone 12 (fit data)
+- Fit page at /fit: paste or type x, y data (with names, units and source), see candidate forms ranked by R², checks, parameters with standard errors, residuals, and a predictor with extrapolation warnings.
+- Save the chosen fit as a formula: the expression is evaluable, x is an input parameter, and the notes keep the source, units, R² and data.
+- Seminar example loads TiO₂ grain size vs temperature (°C converted to K).
+- Tests: fit math, parsing, saved-expression equivalence, notes and parameters (tests/fit.test.ts, tests/fit-parse.test.ts).
+- Not yet: unit dimension checks; fits are linear-space or log-space least squares, not nonlinear optimisation.
+
+### Earlier milestone 12 core
 - src/lib/fit: least-squares line with standard errors; forms linear, power law, Arrhenius and exponential (fitted in log or transformed space, R² reported in original units).
 - Auto math helper: fits every form, ranks by R², skips forms that cannot be fitted, and checks sample size, fit quality, parameter significance, positive activation energy, and extrapolation range. Deterministic, no AI.
 - Tests: tests/fit.test.ts (10 checks).

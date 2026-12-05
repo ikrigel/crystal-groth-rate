@@ -20,6 +20,7 @@ export function AppHeader({ role }: { role: 'admin' | 'researcher' }) {
     { href: '/dashboard', label: 'Dashboard' },
     { href: '/formulas', label: 'Formulas' },
     { href: '/simulate', label: 'Simulate' },
+    { href: '/fit', label: 'Fit data' },
     ...(role === 'admin' ? [{ href: '/admin', label: 'Administration' }] : []),
   ];
   const linkClass = 'inline-flex min-h-11 items-center rounded-md px-3 hover:bg-slate-100 dark:hover:bg-slate-800';

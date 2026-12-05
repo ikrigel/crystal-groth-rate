@@ -17,8 +17,10 @@ export interface DataPoint {
 export interface FittedForm {
   id: FormId;
   label: string;
-  /** Formula text, with the fitted numbers filled in. */
+  /** Display text, with the fitted numbers filled in. */
   formula: string;
+  /** Expression for the formula engine: ASCII, parameters by name, variable x. */
+  expression: string;
   /** Parameter values, by name. */
   params: Record<string, number>;
   /** Standard errors of the parameters, in the transformed space. */
@@ -59,6 +61,7 @@ export function r2Of(points: readonly DataPoint[], predict: (x: number) => numbe
 function build(
   id: FormId,
   formula: string,
+  expression: string,
   params: Record<string, number>,
   paramSe: Record<string, number>,
   points: readonly DataPoint[],
@@ -68,6 +71,7 @@ function build(
     id,
     label: FORM_LABELS[id],
     formula,
+    expression,
     params,
     paramSe,
     r2: r2Of(points, predict),
@@ -93,7 +97,7 @@ export function fitForm(id: FormId, points: readonly DataPoint[]): FittedForm {
     case 'linear': {
       const f = fitLine(xs, ys);
       const predict = (x: number) => f.intercept + f.slope * x;
-      return build(id, `y = ${f.intercept.toPrecision(4)} + ${f.slope.toPrecision(4)}·x`,
+      return build(id, `y = ${f.intercept.toPrecision(4)} + ${f.slope.toPrecision(4)}·x`, 'a + b * x',
         { a: f.intercept, b: f.slope }, { a: f.seIntercept, b: f.seSlope }, points, predict);
     }
     case 'power': {
@@ -101,7 +105,7 @@ export function fitForm(id: FormId, points: readonly DataPoint[]): FittedForm {
       const f = fitLine(xs.map(Math.log), ys.map(Math.log));
       const A = Math.exp(f.intercept);
       const predict = (x: number) => A * x ** f.slope;
-      return build(id, `y = ${A.toPrecision(4)}·x^${f.slope.toPrecision(4)}`,
+      return build(id, `y = ${A.toPrecision(4)}·x^${f.slope.toPrecision(4)}`, 'A * x ^ n',
         { A, n: f.slope }, { lnA: f.seIntercept, n: f.seSlope }, points, predict);
     }
     case 'arrhenius': {
@@ -111,7 +115,7 @@ export function fitForm(id: FormId, points: readonly DataPoint[]): FittedForm {
       const A = Math.exp(f.intercept);
       const B = -f.slope;
       const predict = (x: number) => A * Math.exp(-B / x);
-      return build(id, `y = ${A.toPrecision(4)}·exp(−${B.toPrecision(4)}/x)`,
+      return build(id, `y = ${A.toPrecision(4)}·exp(−${B.toPrecision(4)}/x)`, 'A * exp(-B / x)',
         { A, B }, { lnA: f.seIntercept, B: f.seSlope }, points, predict);
     }
     case 'exponential': {
@@ -119,7 +123,7 @@ export function fitForm(id: FormId, points: readonly DataPoint[]): FittedForm {
       const f = fitLine(xs, ys.map(Math.log));
       const A = Math.exp(f.intercept);
       const predict = (x: number) => A * Math.exp(f.slope * x);
-      return build(id, `y = ${A.toPrecision(4)}·exp(${f.slope.toPrecision(4)}·x)`,
+      return build(id, `y = ${A.toPrecision(4)}·exp(${f.slope.toPrecision(4)}·x)`, 'A * exp(k * x)',
         { A, k: f.slope }, { lnA: f.seIntercept, k: f.seSlope }, points, predict);
     }
   }
