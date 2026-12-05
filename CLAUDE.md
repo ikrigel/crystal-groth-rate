@@ -140,7 +140,7 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Scaffold (Next.js/TS/Tailwind, CI, version, line-count guard, CLAUDE.md) | Done |
-| 2 | DB schema, Auth.js Google sign-in, middleware, RBAC, admin bootstrap | Not started |
+| 2 | DB schema, Auth.js Google sign-in, proxy (route guard), RBAC, admin bootstrap | Code done; migration and live sign-in test pending |
 | 2b | Onboarding tour (spotlight tasks), What's new, re-open from Help | Not started |
 | 3 | Physics library + tests | Done (16 checks pass) |
 | 4 | Formula builder UI, CRUD API, save/rename/edit | Not started |
@@ -156,6 +156,12 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 11 | Test DB branch, Vitest suites, Playwright E2E, CI | Not started |
 
 ## Changelog
+
+### Unreleased (milestone 2)
+- Drizzle schema: users (role, locale), accounts, sessions, verification_tokens; first migration in drizzle/.
+- Auth.js v5 with Google provider and Drizzle adapter; JWT sessions carry id, role and locale.
+- Admin bootstrap: emails in ADMIN_EMAILS become admin on sign-in.
+- RBAC matrix in src/lib/rbac.ts with tests; /dashboard and /admin pages; route guard in src/proxy.ts (Next 16).
 
 ### 1.0.0 — 2026-12-03
 - Scaffold: Next.js 16 App Router, TypeScript strict, Tailwind v4, landing page showing the version.

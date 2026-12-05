@@ -9,6 +9,8 @@ next-env.d.ts
 # Environment files hold secrets; only .env.example is committed
 .env
 .env.*
+# Catches copies such as ".env copy.local" as well
+.env*
 !.env.example
 .vercel/
 

@@ -1,4 +1,5 @@
 import { APP_NAME, APP_VERSION } from '@/lib/version';
+import { SignInButton } from '@/components/AuthButtons';
 import { finalGrainSizeContinuous, timeToFractionContinuous } from '@/lib/physics/jmak';
 import { SEMINAR_GRAIN_ARRHENIUS, SEMINAR_PHASES, SEMINAR_TIO2_GRAIN_NM } from '@/lib/physics/presets';
 
@@ -24,6 +25,9 @@ export default function HomePage() {
           nucleation and grain-growth simulations, and share your work with other
           researchers. Placeholder page: the full app is under construction.
         </p>
+        <div>
+          <SignInButton label="Sign in with Google" />
+        </div>
       </header>
 
       <section className="flex flex-col gap-3">
