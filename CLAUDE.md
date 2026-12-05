@@ -21,7 +21,8 @@ Researchers (and the administrator) build mathematical models of crystal growth:
 - a visual nucleation/grain-growth simulation with video export;
 - sharing, export and import between researchers;
 - export of models to Fortran, C, C++, C#, Java, JavaScript/TypeScript, Python, MATLAB, and an LLM prompt;
-- report export of formulas, scripts, notes and pictures to PDF, DOCX, XLSX and CSV.
+- report export of formulas, scripts, notes and pictures to PDF, DOCX, XLSX and CSV;
+- **empirical model building**: turning researchers' measured results (data points from papers, lab runs, or pasted tables) into candidate formulas, with fit quality shown, and an AI assistant plus an automatic math helper to suggest and check them (see [Empirical models and assistants](#empirical-models-and-assistants--planned)).
 
 The seminar source is `Lior_H_Seminar_presentation_RR.pdf` (sol-gel TiO₂–NiO, 200–1300 °C). Its numbers live in `src/lib/physics/presets.ts`.
 
@@ -91,6 +92,19 @@ Planned modules (see the approved plan): `src/auth.ts`, `src/middleware.ts`, `sr
 
 Migrations are generated with `npm run db:generate` and applied with `npm run db:migrate`.
 
+## Empirical models and assistants — planned
+
+Researchers often hold measured results (for example grain size against firing temperature, or JMAK fits from XRD) but no formula. The app should help them go from data to a formula they can save, script and export.
+
+**Requirement (recorded 2026-12-05):**
+1. **Formulas from empirical results.** A researcher enters or imports data points (tables, CSV, or values from a paper) with units and a source note. The app proposes candidate forms (power law, Arrhenius , linear and quadratic in log space, JMAK-style ), fits the parameters, and reports R², residuals and parameter uncertainty. The chosen fit is saved as a formula with its source data and notes, so the provenance stays with the model.
+2. **Auto math helper (deterministic, no AI).** Fitting, unit checks (does the formula's dimension match the output unit?), range warnings (fit used outside the measured T or t range), and a check that parameters are physically plausible (for example activation energies positive). These run in the browser or on the server with no external service.
+3. **AI assistant (optional, needs a decision).** Natural-language help: explain a formula, suggest a model form for a described experiment, draft a script or a notes section. Open decisions before building: which provider and model (Claude API via a server-side key); whether user data leaves the server (default: only the text the researcher sends, never other users' work); cost limits per user; the admin switches it on or off; and every AI suggestion is shown as a draft that the researcher must accept.
+
+**Principles:** no AI output is saved as a model without the researcher accepting it; fits and checks are reproducible (same data gives the same parameters); the source of every empirical number is kept with it.
+
+**Planned milestones:** 12 Empirical fitting and auto math helper (data entry, fit forms, R²/residuals, unit and range checks); 13 AI assistant (after the decisions above are made).
+
 ## Physics and math notes
 
 Units follow the convention above. The seminar was used for context and for presets. The standard models are textbook classical nucleation theory and JMAK kinetics.
@@ -154,6 +168,8 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 9 | Help, About (developer card, links, donation), version display | Not started |
 | 9b | Hebrew / English / Arabic UI and guide, RTL layout | Not started |
 | 10 | README setup guide, final checks | Not started |
+| 12 | Empirical fitting from researcher data, auto math helper (fit forms, R²/residuals, unit and range checks) | Not started |
+| 13 | AI assistant (explain, suggest model forms, draft scripts; drafts only) | Not started, needs provider and privacy decisions |
 | 11 | Test DB branch, Vitest suites, Playwright E2E, CI | Not started |
 
 ## Changelog
