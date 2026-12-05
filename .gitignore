@@ -12,6 +12,9 @@ next-env.d.ts
 !.env.example
 .vercel/
 
+# Neon connection strings (secrets). The whole folder is never committed.
+neon/
+
 # Local scratch files and the seminar binaries (kept out of the repo)
 *.ppt
 *.pptx
