@@ -5,7 +5,7 @@ Keep this file current at every milestone.
 
 ## Current version
 
-**1.0.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
+**1.1.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
 
 ### Versioning rules
 - `PATCH` (1.0.x): bug fixes, copy, styling, tests only.
@@ -144,7 +144,7 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 2 | DB schema, Auth.js Google sign-in, proxy (route guard), RBAC, admin bootstrap | Code done; migration and live sign-in test pending |
 | 2b | Onboarding tour (spotlight tasks), What's new, re-open from Help | Not started |
 | 3 | Physics library + tests | Done (16 checks pass) |
-| 4 | Formula builder UI, CRUD API, save/rename/edit | Not started |
+| 4 | Formula builder: expression engine, CRUD API and pages, live results, parameters | Done (expression engine tested; live E2E pending) |
 | 4b | Notes, attachments, inline editing | Not started |
 | 5 | Script engine (parser, evaluator, guards) + editor | Not started |
 | 6 | Simulation canvas, controls, WebM export | Not started |
@@ -158,7 +158,16 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 
 ## Changelog
 
-### Unreleased (milestone 2)
+### 1.1.0 — milestones 2 and 4
+- Formula builder: safe expression engine (no eval; parser, evaluator, guardrails) in src/lib/expr/.
+- formulas table (owner, parameters as jsonb, notes, version, provenance columns); migration 0001.
+- Create, list, edit, rename, save (version +1) and delete formulas; administrators see all formulas.
+- Live results while editing, parameter table, formula reference card.
+- API routes /api/formulas and /api/formulas/[id] with Zod validation and 401/403/404 responses.
+- Signed-in layout with responsive header (inline links from md, menu on phones) and version footer.
+- Tests: expression engine (10), formula input rules.
+- Sign-in and roles (milestone 2): Drizzle users/accounts/sessions tables; Auth.js v5 with Google and the Drizzle adapter; JWT sessions carry id, role and locale; admin bootstrap from ADMIN_EMAILS; RBAC matrix with tests; /dashboard and /admin; route guard in src/proxy.ts (Next 16).
+
 - Drizzle schema: users (role, locale), accounts, sessions, verification_tokens; first migration in drizzle/.
 - Auth.js v5 with Google provider and Drizzle adapter; JWT sessions carry id, role and locale.
 - Admin bootstrap: emails in ADMIN_EMAILS become admin on sign-in.

@@ -8,6 +8,13 @@
       "when": 1796489415895,
       "tag": "0000_lonely_mantis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796490340661,
+      "tag": "0001_flippant_earthquake",
+      "breakpoints": true
     }
   ]
 }

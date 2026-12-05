@@ -10,7 +10,9 @@
  * later milestones. Generate SQL with `npm run db:generate`, apply with
  * `npm run db:migrate`.
  */
-import { pgEnum, pgTable, text, timestamp, integer, primaryKey } from 'drizzle-orm/pg-core';
+import { pgEnum, pgTable, text, timestamp, integer, primaryKey, jsonb } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import type { FormulaParam } from '@/lib/formulas/types';
 
 /** Application roles. `admin` is the super user; `researcher` is the default. */
 export const roleEnum = pgEnum('role', ['admin', 'researcher']);
@@ -72,3 +74,23 @@ export const verificationTokens = pgTable(
   },
   (t) => [primaryKey({ columns: [t.identifier, t.token] })],
 );
+
+/**
+ * Researchers' formulas. `ownerId` is the current owner. Imports keep the
+ * original owner in `originalOwnerId` and record the source in `importedFrom`,
+ * so ownership metadata is never overwritten. `version` increments on every save.
+ */
+export const formulas = pgTable('formulas', {
+  id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
+  ownerId: text('owner_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  kind: text('kind').notNull().default('formula'),
+  expression: text('expression').notNull(),
+  params: jsonb('params').$type<FormulaParam[]>().notNull().default(sql`'[]'::jsonb`),
+  notes: text('notes').notNull().default(''),
+  version: integer('version').notNull().default(1),
+  originalOwnerId: text('original_owner_id'),
+  importedFrom: text('imported_from'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
