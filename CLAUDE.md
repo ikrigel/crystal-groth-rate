@@ -5,7 +5,7 @@ Keep this file current at every milestone.
 
 ## Current version
 
-**1.2.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
+**1.3.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
 
 ### Versioning rules
 - `PATCH` (1.0.x): bug fixes, copy, styling, tests only.
@@ -147,7 +147,7 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 4 | Formula builder: expression engine, CRUD API and pages, live results, parameters | Done (expression engine tested; live E2E pending) |
 | 4b | Notes, attachments, inline editing | Not started |
 | 5 | Script engine (parser, evaluator, guards) + editor | Done (24 engine and 3 preview checks; live E2E pending) |
-| 6 | Simulation canvas, controls, WebM export | Not started |
+| 6 | Simulation canvas, controls, WebM export | Done (engine: 9 checks; live browser check pending) |
 | 7 | Share, bundle export/import, admin user management | Not started |
 | 8 | Language exporters + tests | Not started |
 | 8b | PDF / DOCX / XLSX / CSV report export | Not started |
@@ -157,6 +157,14 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 11 | Test DB branch, Vitest suites, Playwright E2E, CI | Not started |
 
 ## Changelog
+
+### 1.3.0 — milestone 6 (simulation)
+- Grain-growth simulation page at /simulate (signed-in). Nuclei appear at random in untransformed material at areal rate I·h; each grain grows at speed G until it meets its neighbours. Grid 128 or 256 cells across 1 mm; film thickness 1 µm.
+- Controls: log-scale sliders for I and G, playback speed, grid, seed; play, pause, reset.
+- Live readouts: simulated time, transformed fraction, grain count, mean grain diameter, and the seminar-type 3D estimate for comparison (order of magnitude only).
+- Video: records the canvas to WebM in the browser (MediaRecorder), with a download link. Nothing is uploaded.
+- Engine in src/lib/simulation/ (seeded RNG, Poisson nucleation, disc growth, impingement); 9 invariant tests (fast growth gives coarser grains, more nucleation gives finer grains, a single grain grows as a disc).
+- Not yet: excitation overlay and phase-colour switch at d_c; these need the excitation model wired in.
 
 ### 1.2.0 — milestone 5 (scripts)
 - Script editor: scripts live in the formulas table (kind = script); live output and variables update as you type, under preview guardrails (20k steps, 2k iterations per loop, 250 ms).

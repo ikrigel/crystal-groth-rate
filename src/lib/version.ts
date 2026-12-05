@@ -8,7 +8,7 @@
  */
 
 /** Semantic version of the application, `MAJOR.MINOR.PATCH`. */
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 
 /** Human-readable application name shown in the header and page titles. */
 export const APP_NAME = 'Crystal Growth Rate Lab';
