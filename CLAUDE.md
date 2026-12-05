@@ -69,6 +69,7 @@ Planned modules (see the approved plan): `src/auth.ts`, `src/middleware.ts`, `sr
 1. **Size:** no file under `src/` may exceed **250 lines**. Enforced by `npm run check:lines` and CI. Split complex UI, simulation, script and exporter code into modules.
 2. **Documentation:** TSDoc on every exported function, module, API handler, AST node, stepper and exporter. Explain non-obvious physics formulas, loop/step guardrails, role checks and version bumps with inline comments.
 3. **Units:** temperatures in K, thermal energies in J or eV (named explicitly), molar energies in J/mol, lengths in m (grain sizes displayed in nm).
+4. **Responsive UI:** mobile-first Tailwind breakpoints (sm 640, md 768, lg 1024, xl 1280, 2xl 1536). Verify at 360, 390, 768, 1024, 1280 and 1920 px with no horizontal page scroll. Tables scroll inside `overflow-x-auto`; touch targets ≥ 44 px; logical CSS properties so Hebrew and Arabic mirror; dark mode at every size. Playwright checks each key page at each width.
 
 ## Role model (RBAC) — planned milestone 2
 
@@ -132,7 +133,7 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
    - Development: `.env.local`, or `vercel env pull`.
    - Preview: Vercel → Settings → Environment Variables → scope *Preview*, using the Neon `dev` branch.
    - Production: scope *Production*, using the Neon `main` branch.
-4. **Migrations:** `npm run db:migrate` against each database before first use.
+4. **Migrations:** run automatically in the Vercel build (`vercel.json`: `npm run db:migrate && npm run build`). Locally, run `node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate`.
 5. **Admin bootstrap:** the first Google sign-in whose email is in `ADMIN_EMAILS` becomes `admin`.
 
 ## Progress

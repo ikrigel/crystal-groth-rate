@@ -41,7 +41,7 @@ export default function HomePage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">Seminar reference: TiO₂–NiO phases</h2>
-        <table className="w-full border-collapse text-left text-sm">
+        <div className="overflow-x-auto"><table className="w-full border-collapse text-start text-sm">
           <thead>
             <tr className="border-b border-slate-300 dark:border-slate-700">
               <th className="py-2">Symbol</th>
@@ -60,7 +60,7 @@ export default function HomePage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section className="flex flex-col gap-3">

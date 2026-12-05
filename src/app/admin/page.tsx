@@ -26,7 +26,7 @@ export default async function AdminPage() {
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-4 p-8">
       <h1 className="text-2xl font-semibold">Users ({rows.length})</h1>
-      <table className="w-full border-collapse text-left text-sm">
+      <div className="overflow-x-auto"><table className="w-full border-collapse text-start text-sm">
         <thead>
           <tr className="border-b border-slate-300 dark:border-slate-700">
             <th className="py-2">Name</th>
@@ -45,7 +45,7 @@ export default async function AdminPage() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </main>
   );
 }
