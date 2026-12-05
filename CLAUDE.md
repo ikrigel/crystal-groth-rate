@@ -120,6 +120,8 @@ Fast growth gives coarse grains, and more nucleation gives fine grains. Both are
 
 ## Environment setup
 
+Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
+
 1. **Neon:** create a project with two branches, `main` (production) and `dev` (development and preview). Copy the pooled `DATABASE_URL` for each.
 2. **Google OAuth:** Google Cloud Console → APIs & Services → OAuth consent screen (External, add your email as a test user). Create an OAuth client (Web). Authorised redirect URIs:
    - `http://localhost:3000/api/auth/callback/google`
@@ -139,6 +141,7 @@ Fast growth gives coarse grains, and more nucleation gives fine grains. Both are
 |---|---|---|
 | 1 | Scaffold (Next.js/TS/Tailwind, CI, version, line-count guard, CLAUDE.md) | Done |
 | 2 | DB schema, Auth.js Google sign-in, middleware, RBAC, admin bootstrap | Not started |
+| 2b | Onboarding tour (spotlight tasks), What's new, re-open from Help | Not started |
 | 3 | Physics library + tests | Done (16 checks pass) |
 | 4 | Formula builder UI, CRUD API, save/rename/edit | Not started |
 | 4b | Notes, attachments, inline editing | Not started |
@@ -148,7 +151,9 @@ Fast growth gives coarse grains, and more nucleation gives fine grains. Both are
 | 8 | Language exporters + tests | Not started |
 | 8b | PDF / DOCX / XLSX / CSV report export | Not started |
 | 9 | Help, About (developer card, links, donation), version display | Not started |
+| 9b | Hebrew / English / Arabic UI and guide, RTL layout | Not started |
 | 10 | README setup guide, final checks | Not started |
+| 11 | Test DB branch, Vitest suites, Playwright E2E, CI | Not started |
 
 ## Changelog
 
