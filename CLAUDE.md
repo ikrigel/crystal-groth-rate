@@ -146,7 +146,7 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 3 | Physics library + tests | Done (16 checks pass) |
 | 4 | Formula builder: expression engine, CRUD API and pages, live results, parameters | Done (expression engine tested; live E2E pending) |
 | 4b | Notes, attachments, inline editing | Not started |
-| 5 | Script engine (parser, evaluator, guards) + editor | Not started |
+| 5 | Script engine (parser, evaluator, guards) + editor | Engine done and tested (24 checks); editor and saving pending |
 | 6 | Simulation canvas, controls, WebM export | Not started |
 | 7 | Share, bundle export/import, admin user management | Not started |
 | 8 | Language exporters + tests | Not started |
@@ -157,6 +157,12 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 11 | Test DB branch, Vitest suites, Playwright E2E, CI | Not started |
 
 ## Changelog
+
+### Unreleased — milestone 5 (engine)
+- Script engine in src/lib/script/: tokenizer, cursor, expression and statement parsers, interpreter, guardrails (steps, time, per-loop iterations, output cap), public runScript/checkScript.
+- Language: let / assignment, print, if-elseif-else, for ... to ... step, while, do ... loop while, switch / select case with multi-value cases and default, break, return, comments (#), ";" as line break.
+- Tests: tests/script.test.ts (24 checks), covering precedence, control flow, guardrail trips, and error line numbers.
+- No version bump yet: the engine has no user-facing screen. The bump to 1.2.0 comes with the editor.
 
 ### 1.1.0 — milestones 2 and 4
 - Formula builder: safe expression engine (no eval; parser, evaluator, guardrails) in src/lib/expr/.
