@@ -168,11 +168,17 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 9 | Help, About (developer card, links, donation), version display | Not started |
 | 9b | Hebrew / English / Arabic UI and guide, RTL layout | Not started |
 | 10 | README setup guide, final checks | Not started |
-| 12 | Empirical fitting from researcher data, auto math helper (fit forms, R²/residuals, unit and range checks) | Not started |
+| 12 | Empirical fitting from researcher data, auto math helper (fit forms, R²/residuals, unit and range checks) | Math core done (src/lib/fit, 10 checks: linear, power, Arrhenius, exponential, ranking, checks); data entry UI, saving and unit checks pending |
 | 13 | AI assistant (explain, suggest model forms, draft scripts; drafts only) | Not started, needs provider and privacy decisions |
 | 11 | Test DB branch, Vitest suites, Playwright E2E, CI | Not started |
 
 ## Changelog
+
+### Unreleased — milestone 12 (fitting core)
+- src/lib/fit: least-squares line with standard errors; forms linear, power law, Arrhenius and exponential (fitted in log or transformed space, R² reported in original units).
+- Auto math helper: fits every form, ranks by R², skips forms that cannot be fitted, and checks sample size, fit quality, parameter significance, positive activation energy, and extrapolation range. Deterministic, no AI.
+- Tests: tests/fit.test.ts (10 checks).
+- Not yet: data entry page, saving the fit as a formula with its source, unit checks. No version bump until the page exists.
 
 ### 1.4.0 — milestone 2b (guide)
 - Getting-started checklist on the dashboard: create a formula, write a script, save a version (all detected from the user's data), and play the simulation (recorded when Play is first pressed).
