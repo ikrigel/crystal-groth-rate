@@ -15,6 +15,13 @@
       "when": 1796490340661,
       "tag": "0001_flippant_earthquake",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796499378259,
+      "tag": "0002_blushing_donald_blake",
+      "breakpoints": true
     }
   ]
 }

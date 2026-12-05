@@ -94,3 +94,17 @@ export const formulas = pgTable('formulas', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Onboarding progress, one row per user. `completedSteps` holds the ids of
+ * tasks that cannot be detected from data (such as running the simulation).
+ * `dismissedAt` hides the guide; `seenVersion` is the last release whose
+ * "what's new" notes the user acknowledged.
+ */
+export const userProgress = pgTable('user_progress', {
+  userId: text('user_id').primaryKey().references(() => users.id, { onDelete: 'cascade' }),
+  completedSteps: jsonb('completed_steps').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+  dismissedAt: timestamp('dismissed_at', { withTimezone: true }),
+  seenVersion: text('seen_version'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});

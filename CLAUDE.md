@@ -5,7 +5,7 @@ Keep this file current at every milestone.
 
 ## Current version
 
-**1.3.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
+**1.4.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
 
 ### Versioning rules
 - `PATCH` (1.0.x): bug fixes, copy, styling, tests only.
@@ -142,7 +142,7 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 |---|---|---|
 | 1 | Scaffold (Next.js/TS/Tailwind, CI, version, line-count guard, CLAUDE.md) | Done |
 | 2 | DB schema, Auth.js Google sign-in, proxy (route guard), RBAC, admin bootstrap | Code done; migration and live sign-in test pending |
-| 2b | Onboarding tour (spotlight tasks), What's new, re-open from Help | Not started |
+| 2b | Onboarding tour (spotlight tasks), What's new, re-open from Help | Checklist and What's new done (1.4.0); spotlight overlay and Help link pending |
 | 3 | Physics library + tests | Done (16 checks pass) |
 | 4 | Formula builder: expression engine, CRUD API and pages, live results, parameters | Done (expression engine tested; live E2E pending) |
 | 4b | Notes, attachments, inline editing | Not started |
@@ -157,6 +157,15 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 11 | Test DB branch, Vitest suites, Playwright E2E, CI | Not started |
 
 ## Changelog
+
+### 1.4.0 — milestone 2b (guide)
+- Getting-started checklist on the dashboard: create a formula, write a script, save a version (all detected from the user's data), and play the simulation (recorded when Play is first pressed).
+- Hide and show the guide; choice saved per user.
+- "What's new" card after an upgrade, from src/content/whatsNew.ts; acknowledged per version.
+- Tables: user_progress (migration 0002), created by the Vercel build.
+- API /api/tour (GET state, POST complete | dismiss | restore | seen) with Zod validation.
+- Not yet: spotlight overlay on the real UI, and Hebrew/Arabic text (milestone 9b).
+- Tests: tests/tour.test.ts (4 checks plus the notes check).
 
 ### 1.3.0 — milestone 6 (simulation)
 - Grain-growth simulation page at /simulate (signed-in). Nuclei appear at random in untransformed material at areal rate I·h; each grain grows at speed G until it meets its neighbours. Grid 128 or 256 cells across 1 mm; film thickness 1 µm.

@@ -14,6 +14,7 @@ import { drawGrains } from './drawGrains';
 import { SimControls } from './SimControls';
 import { useRecorder } from './useRecorder';
 import { DEFAULT_PARAMS, type SimParams } from './types';
+import { postTour } from '../tour/postTour';
 
 /** Square domain side, m (1 mm). */
 const DOMAIN_M = 1e-3;
@@ -115,6 +116,8 @@ export function SimPanel() {
     }
     if (finished) reset();
     setRunning(true);
+    // First Play counts toward the getting-started guide; the server ignores repeats.
+    void postTour({ action: 'complete', step: 'run-simulation' });
   };
 
   /** Start recording from a fresh run, or stop the current recording. */
