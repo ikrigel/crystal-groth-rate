@@ -183,3 +183,24 @@ describe('errors and checks', () => {
     expect(checkScript('let a = 1\nprint a')).toBeNull();
   });
 });
+
+describe('live preview', () => {
+  it('returns the result when the script runs', async () => {
+    const { previewScript } = await import('../src/lib/script/preview');
+    const p = previewScript('print G * 2', { G: 4 });
+    expect(p.ok && p.result.output).toEqual(['8']);
+  });
+
+  it('reports errors with the line instead of throwing', async () => {
+    const { previewScript } = await import('../src/lib/script/preview');
+    const p = previewScript('let a = 1\nlet b = a / 0', {});
+    expect(p.ok).toBe(false);
+    expect(!p.ok && p.line).toBe(2);
+  });
+
+  it('stops a runaway script under the preview limits', async () => {
+    const { previewScript } = await import('../src/lib/script/preview');
+    const p = previewScript('while 1\nlet x = 1\nend while', {});
+    expect(!p.ok && p.message).toMatch(/ran more than 2000 times/);
+  });
+});

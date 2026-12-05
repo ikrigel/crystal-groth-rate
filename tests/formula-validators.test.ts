@@ -40,3 +40,27 @@ describe('formula input rules', () => {
     expect(paramsFromExpression('(((')).toEqual([]);
   });
 });
+
+describe('script input rules', () => {
+  it('accepts a valid script with no declared parameters', () => {
+    const r = formulaInputSchema.safeParse({
+      name: 'Loop',
+      kind: 'script',
+      expression: 'let n = 0\nfor i = 1 to 3\nn = n + i\nend for\nprint n',
+    });
+    expect(r.success).toBe(true);
+  });
+
+  it('reports script syntax errors with the line number', () => {
+    const r = formulaInputSchema.safeParse({ name: 'x', kind: 'script', expression: 'let a = 1\nif a then\nprint a' });
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toContain('Line 3');
+  });
+
+  it('keeps the formula rules for kind formula, and defaults to formula', () => {
+    const bad = formulaInputSchema.safeParse({ name: 'x', expression: 'let a = 1' });
+    expect(bad.success).toBe(false);
+    const ok = formulaInputSchema.safeParse({ name: 'x', expression: '1 + 1' });
+    expect(ok.success && ok.data.kind).toBe('formula');
+  });
+});

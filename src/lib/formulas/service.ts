@@ -59,6 +59,7 @@ export async function createFormula(actor: Actor, input: FormulaInput): Promise<
     .values({
       ownerId: actor.id,
       name: input.name,
+      kind: input.kind,
       expression: input.expression,
       params: input.params,
       notes: input.notes,

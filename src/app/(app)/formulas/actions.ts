@@ -11,7 +11,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { actorFromSession } from '@/lib/api';
 import { ForbiddenError, NotFoundError } from '@/lib/formulas/errors';
-import { createFormula, deleteFormula, updateFormula } from '@/lib/formulas/service';
+import { createFormula, deleteFormula, getFormula, updateFormula } from '@/lib/formulas/service';
 import { formulaInputSchema, paramsFromExpression } from '@/lib/formulas/validators';
 
 /**
@@ -30,6 +30,7 @@ function readForm(formData: FormData): Record<string, unknown> {
   }
   return {
     name: String(formData.get('name') ?? ''),
+    kind: String(formData.get('kind') ?? 'formula'),
     expression: String(formData.get('expression') ?? ''),
     notes: String(formData.get('notes') ?? ''),
     params,
@@ -50,9 +51,10 @@ export async function createFormulaAction(formData: FormData) {
   if (!actor) redirect('/');
 
   const fields = readForm(formData);
+  // Scripts declare their own variables at run time, so they start with no parameters.
   const parsed = formulaInputSchema.safeParse({
     ...fields,
-    params: paramsFromExpression(String(fields.expression)),
+    params: fields.kind === 'script' ? [] : paramsFromExpression(String(fields.expression)),
   });
   if (!parsed.success) {
     redirect(errorUrl('/formulas', parsed.error.issues[0]?.message ?? 'Invalid formula'));
@@ -73,7 +75,10 @@ export async function updateFormulaAction(id: string, formData: FormData) {
   const actor = await actorFromSession();
   if (!actor) redirect('/');
 
-  const parsed = formulaInputSchema.safeParse(readForm(formData));
+  // The kind is fixed at creation, so the saved row's kind overrides whatever the form says.
+  const current = await getFormula(actor, id);
+  if (!current) redirect('/formulas');
+  const parsed = formulaInputSchema.safeParse({ ...readForm(formData), kind: current.kind });
   const page = `/formulas/${id}`;
   if (!parsed.success) redirect(errorUrl(page, parsed.error.issues[0]?.message ?? 'Invalid formula'));
 

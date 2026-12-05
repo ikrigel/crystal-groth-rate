@@ -5,7 +5,7 @@ Keep this file current at every milestone.
 
 ## Current version
 
-**1.1.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
+**1.2.0** (see [Changelog](#changelog)). Version lives in `src/lib/version.ts` and is shown in the header, footer, About and Help pages.
 
 ### Versioning rules
 - `PATCH` (1.0.x): bug fixes, copy, styling, tests only.
@@ -115,8 +115,8 @@ Fast growth gives coarse grains, and more nucleation gives fine grains. Both are
 
 ## Environment and tooling notes
 
-- Windows Application Control blocks Rollup's native binary (`@rollup/rollup-win32-x64-msvc`). Vitest and Vite cannot start locally. `next build`, `tsc` and ESLint work.
-- Local test verification: compile `tests/` with `tsc --module commonjs` into the scratchpad and run `node:test` through a small `vitest` shim. CI runs the real Vitest on Linux.
+- Vitest runs locally on this Windows machine as of 2026-12-05 (`npx vitest run`, v3.2.7). Earlier, Application Control blocked Rollup and a `node:test` shim was used; that is no longer needed.
+- `npx next build`, `tsc`, ESLint and Vitest all pass locally.
 - Secrets live in `.env.local` and Vercel project settings. `.env.example` lists the keys.
 
 ## Environment setup
@@ -146,7 +146,7 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 | 3 | Physics library + tests | Done (16 checks pass) |
 | 4 | Formula builder: expression engine, CRUD API and pages, live results, parameters | Done (expression engine tested; live E2E pending) |
 | 4b | Notes, attachments, inline editing | Not started |
-| 5 | Script engine (parser, evaluator, guards) + editor | Engine done and tested (24 checks); editor and saving pending |
+| 5 | Script engine (parser, evaluator, guards) + editor | Done (24 engine and 3 preview checks; live E2E pending) |
 | 6 | Simulation canvas, controls, WebM export | Not started |
 | 7 | Share, bundle export/import, admin user management | Not started |
 | 8 | Language exporters + tests | Not started |
@@ -158,7 +158,10 @@ Full step-by-step guide: [docs/SETUP.md](docs/SETUP.md).
 
 ## Changelog
 
-### Unreleased — milestone 5 (engine)
+### 1.2.0 — milestone 5 (scripts)
+- Script editor: scripts live in the formulas table (kind = script); live output and variables update as you type, under preview guardrails (20k steps, 2k iterations per loop, 250 ms).
+- Create form offers Formula or Script; saved kind is fixed after creation.
+- Validation checks scripts with the script parser (errors show the line number).
 - Script engine in src/lib/script/: tokenizer, cursor, expression and statement parsers, interpreter, guardrails (steps, time, per-loop iterations, output cap), public runScript/checkScript.
 - Language: let / assignment, print, if-elseif-else, for ... to ... step, while, do ... loop while, switch / select case with multi-value cases and default, break, return, comments (#), ";" as line break.
 - Tests: tests/script.test.ts (24 checks), covering precedence, control flow, guardrail trips, and error line numbers.

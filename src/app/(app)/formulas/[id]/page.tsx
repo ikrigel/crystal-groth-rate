@@ -4,9 +4,10 @@ import { actorFromSession } from '@/lib/api';
 import { can } from '@/lib/rbac';
 import { getFormula } from '@/lib/formulas/service';
 import { FormulaEditor } from '@/components/FormulaEditor';
+import { ScriptEditor } from '@/components/ScriptEditor';
 import { deleteFormulaAction, updateFormulaAction } from '../actions';
 
-/** Single-formula page: the editor for owners and administrators, read-only otherwise. */
+/** Single formula or script page: the editor for owners and administrators, read-only otherwise. */
 export const dynamic = 'force-dynamic';
 
 type Props = {
@@ -39,16 +40,16 @@ export default async function FormulaPage({ params, searchParams }: Props) {
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       {!canEdit && <p className="text-sm text-slate-500">You can view this formula but not change it.</p>}
 
-      <FormulaEditor
-        initial={initial}
-        readOnly={!canEdit}
-        action={canEdit ? updateFormulaAction.bind(null, id) : undefined}
-      />
+      {row.kind === 'script' ? (
+        <ScriptEditor initial={initial} readOnly={!canEdit} action={canEdit ? updateFormulaAction.bind(null, id) : undefined} />
+      ) : (
+        <FormulaEditor initial={initial} readOnly={!canEdit} action={canEdit ? updateFormulaAction.bind(null, id) : undefined} />
+      )}
 
       {canEdit && (
         <form action={deleteFormulaAction.bind(null, id)}>
           <button type="submit" className="min-h-11 rounded-md border border-red-300 px-4 py-2 text-sm text-red-700 hover:bg-red-50 dark:border-red-900 dark:hover:bg-red-950">
-            Delete formula
+            Delete
           </button>
         </form>
       )}
